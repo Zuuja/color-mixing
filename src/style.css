@@ -315,6 +315,50 @@ button:disabled {
 }
 
 /* Settings: one select per number and one checkbox for the preview rule. */
+/* The folded settings. The summary is the family's section label — small,
+   spaced, muted, with the fold's caret — and the panel keeps the same surface
+   box it always had. */
+.settings-fold summary {
+  cursor: pointer;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: .45rem;
+  font-size: .68rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  color: var(--muted);
+  list-style: none;
+}
+
+.settings-fold summary::-webkit-details-marker {
+  display: none;
+}
+
+.settings-fold summary::before {
+  content: "\25B8";
+  font-size: .8rem;
+  transition: transform .12s;
+}
+
+.settings-fold[open] summary::before {
+  transform: rotate(90deg);
+}
+
+.settings-fold[open] summary {
+  margin-bottom: .4rem;
+}
+
+/* The panel must actually disappear when the fold closes. The UA rule for a
+   closed details (`content-visibility: hidden`) keeps the box in layout, and
+   `#settings`' own `display: grid` then gives the fold a 326px empty surface
+   below the controls — the fold "closed" but hid nothing, which is the same
+   specificity loss this family already fixed once for `[hidden]`. */
+.settings-fold:not([open]) > :not(summary) {
+  display: none !important;
+}
+
 #settings {
   margin-top: .4rem;
   display: grid;
@@ -383,6 +427,130 @@ button:disabled {
   color: var(--danger);
   font-size: .78rem;
   line-height: 1.5;
+}
+
+/* A short screen — a phone with the URL bar up, a keyboard, a folded
+   landscape — gets a tighter game: smaller swatches and chips, less air in the
+   cups, a one-line header. Everything stays tappable (the 44px floor holds on
+   the buttons and selects); what gives is decoration and padding, not targets.
+   Height, not width: dvh already tracks the bar, this query bounds the layout
+   it feeds. Placed after the base rules it overrides — a media-query override
+   placed mid-file loses to the later base rule, which is a trap this family
+   has already paid for. */
+@media (max-height: 760px) {
+  body {
+    padding: max(.4rem, env(safe-area-inset-top)) .75rem max(.4rem, env(safe-area-inset-bottom));
+  }
+
+  main {
+    gap: .4rem;
+  }
+
+  header {
+    gap: .05rem;
+  }
+
+  h1 {
+    font-size: 1.15rem;
+  }
+
+  #board {
+    gap: .4rem;
+  }
+
+  .cup {
+    padding: .4rem .5rem .5rem;
+    gap: .25rem;
+  }
+
+  .swatch {
+    width: min(100%, 7.2rem);
+  }
+
+  #picks {
+    min-height: 2.3rem;
+  }
+
+  #picks .pick {
+    min-height: 40px;
+    padding: .2rem .45rem;
+  }
+
+  #palette {
+    gap: .35rem;
+  }
+
+  #palette .pigment {
+    padding: .25rem .2rem;
+  }
+
+  #palette .chip {
+    aspect-ratio: 2.1;
+  }
+
+  #controls button {
+    min-height: 40px;
+    padding: .35rem .8rem;
+  }
+}
+
+/* Landscape on a phone: height is the scarce side, so the two target cups go
+   side by side with smaller swatches, the palette and picks compress, and the
+   whole game fits 390px of height. Same rules as above, taken further; the
+   title row is the one thing dropped entirely — the round is the ask, and the
+   browser tab (or the installed app's own name) already says which game this
+   is. */
+@media (max-height: 480px) and (min-width: 481px) {
+  body {
+    height: 100dvh;
+    overflow: hidden;
+    justify-content: flex-start;
+  }
+
+  header {
+    display: none;
+  }
+
+  #board {
+    gap: .3rem;
+  }
+
+  .cup {
+    padding: .25rem .4rem .3rem;
+    gap: .15rem;
+  }
+
+  .swatch {
+    width: min(100%, 4.6rem);
+  }
+
+  .cup-note {
+    min-height: 0;
+  }
+
+  #status {
+    min-height: 0;
+    margin: 0;
+  }
+
+  #palette .chip {
+    aspect-ratio: 2.6;
+  }
+
+  #palette .pigment {
+    padding: .15rem .1rem;
+  }
+
+  /* Whatever is left — usually the folded Settings row — scrolls *inside* the
+     game column, the way minesweeper's board scrolls inside its box: the page
+     stays one screen and the round's controls stay where the thumb expects
+     them, and reaching Settings costs a flick instead of half the board. */
+  main {
+    flex: 1 1 0;
+    min-height: 0;
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
 }
 
 @media (prefers-color-scheme: light) {
