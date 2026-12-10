@@ -470,6 +470,29 @@ fn the_page_is_accessible_and_installable() {
         css.contains("prefers-color-scheme") && css.contains("prefers-reduced-motion"),
         "the stylesheet must respect both media queries"
     );
+    // A bare `vh` unit is the *large* viewport: on a phone whose URL bar is up
+    // it is taller than the visible screen, so anything sized with it can grow
+    // past the bottom of the screen. Comments are stripped first: prose may
+    // discuss the units; declarations may not use the bare one.
+    let mut stripped = String::with_capacity(css.len());
+    let mut rest = css.as_str();
+    while let Some((head, tail)) = rest.split_once("/*") {
+        stripped.push_str(head);
+        match tail.split_once("*/") {
+            Some((_, after)) => rest = after,
+            None => break,
+        }
+    }
+    stripped.push_str(rest);
+    assert!(
+        !stripped.replace("dvh", "").replace("svh", "").contains("vh"),
+        "a bare vh unit sizes against the large viewport and can grow past the \
+         visible screen once the URL bar is up; write dvh (or svh)"
+    );
+    assert!(
+        shell().contains("interactive-widget=resizes-content"),
+        "the keyboard must shrink the viewport, not cover the controls"
+    );
 }
 
 /// No visible text may name the implementation.
@@ -562,6 +585,9 @@ fn no_status_line_is_frozen() {
                     | "hints"
                     | "controls"
                     | "settings"
+                    // the fold around the settings panel: static furniture,
+                    // toggled by the reader, never written by the app
+                    | "settings-fold"
                     | "target-label"
                     | "target-swatch"
                     | "yours-label"

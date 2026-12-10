@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <!-- Two theme colours, one per scheme, and no single one that has to guess.
      An installed app's status bar is painted from these, so one hardcoded value
      would put a dark bar on a light page (or the reverse) until the user changed
@@ -53,8 +53,16 @@
     <button id="check-button" type="button">Check</button>
     <button id="next-button" type="button">Skip</button>
   </section>
-  <!-- Settings: the round's shape and the preview rule. -->
-  <section id="settings" aria-label="Settings">
+  <!-- Settings: the round's shape and the preview rule. Folded away behind a
+       disclosure, because a 300-plus-pixel settings form below the controls
+       pushed every control of the *game* below the fold on a phone — the
+       three round buttons were under the browser chrome before a single tap.
+       A folded summary is one row, the game fits the screen, and the form is
+       one tap away when a round's shape needs changing; the app writes the
+       same controls by id whether the fold is open or closed. -->
+  <details id="settings-fold" class="settings-fold">
+    <summary>Settings</summary>
+    <section id="settings" aria-label="Settings">
     <label for="color-count">Swatches to choose from</label>
     <select id="color-count"></select>
     <label for="mix-parts">Colours in the mix</label>
@@ -73,7 +81,8 @@
       <input type="checkbox" id="hide-numbers">
       <label for="hide-numbers">Hide the dealt size — judge by eye</label>
     </span>
-  </section>
+    </section>
+  </details>
   <p id="error" role="alert" hidden></p>
 </main>
 <noscript>This game needs JavaScript enabled. Turn it on and reload to play.</noscript>
